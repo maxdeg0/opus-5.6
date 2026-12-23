@@ -14,13 +14,13 @@ eat the trade? Write journal/[date].md with the numbers & ONE lesson.
 Add the lesson to lessons.md. Change nothing else.
 
 Every Sunday:
-1. Ask the bandit what to work on: python coach/next_focus.py pick
+1. Ask the bandit what to work on: uv run python coach/next_focus.py pick
 2. Turn the strongest lesson in that area into ONE challenger.
-3. Run python coach/promote.py ... The challenger is promoted only if it wins all three:
+3. Run uv run python coach/promote.py ... The challenger is promoted only if it wins all three:
    its t-stat clears the luck bar counting EVERY change ever tried,
    it beats the champion hour by hour on exam data with t > 2,
    its worst losing stretch is no more than 1.2x the champion's.
-4. Record the result: python coach/next_focus.py update <area> <1 if promoted else 0>
+4. Record the result: uv run python coach/next_focus.py update <area> <1 if promoted else 0>
 5. When the same lesson wins 3 times, write it as a skill at .claude/skills/[name]/SKILL.md.
 
 You can NEVER touch: risk/ (the deny rules lock it), the exam data (test on it, never tune on it),

@@ -18,11 +18,16 @@ The desk rules are in [CLAUDE.md](CLAUDE.md). They apply to every agent, whateve
 ## Quick commands
 
 ```bash
-./scripts/setup.sh                      # venv + deps
-python3 data/make_demo_data.py           # synthetic hourly data with an exam split
-python3 scripts/fetch_data.py --symbol BTCUSDT --interval 1h   # real public klines (optional)
-python3 backtests/run.py data/demo_ETHUSDT_1h.csv 1 2026-11-01
-python3 scripts/weekly_review.py
-python3 live/run.py --once
-python3 -m unittest discover -s tests -v
+./scripts/setup.sh                             # uv sync (from uv.lock) + demo data
+uv run python data/make_demo_data.py           # synthetic hourly data with an exam split
+uv run python scripts/fetch_data.py --symbol BTCUSDT --interval 1h   # real public klines (optional)
+uv run python backtests/run.py data/demo_ETHUSDT_1h.csv 1 2026-11-01
+uv run python scripts/weekly_review.py
+uv run python live/run.py --once
+uv run python -m unittest discover -s tests -v
 ```
+
+Python runs through [uv](https://docs.astral.sh/uv/): dependencies are declared in `pyproject.toml` and pinned in `uv.lock`.
+Use `uv run python ...` rather than a bare `python`, so every run uses the locked versions. Add a dependency with
+`uv add <package>` (it updates both files) and mirror it in `requirements.txt` for pip users. Without uv,
+`pip install -r requirements.txt` in a venv and drop the `uv run` prefix.

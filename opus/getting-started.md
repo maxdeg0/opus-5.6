@@ -9,6 +9,15 @@ curl -fsSL https://claude.ai/install.sh | bash
 Clone this repo (or copy it into a folder called `trading-desk`), open a terminal in it and type `claude`.
 Then type `/model` and pick **Claude Opus 5.6**. `CLAUDE.md` and the deny rules in `.claude/settings.json` are already in place.
 
+**Step 2b: Install uv** (runs the desk's Python). It reads `pyproject.toml`, installs the exact versions in `uv.lock` and downloads a matching Python if you don't have one.
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh                                # macOS / Linux
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+```
+Open a new terminal, then run `./scripts/setup.sh` (or `uv sync`) in the project folder. Every script runs as
+`uv run python <script>`, for example `uv run python backtests/run.py data/demo_ETHUSDT_1h.csv 1 2026-11-01`.
+The Rust parts (`engine/`, `risk/`) need [rustup](https://rustup.rs); on Windows also the Visual Studio C++ build tools for the linker.
+
 **Step 3: Pick the effort by the job** (`/effort`).
 
 | Effort | Score* | Use it for |

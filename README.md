@@ -127,34 +127,65 @@ flowchart LR
 
 ## 🚀 Quick start
 
+The desk is managed with [uv](https://docs.astral.sh/uv/): dependencies live in `pyproject.toml` and the exact versions in `uv.lock`. uv also downloads a matching Python for you, so you don't need one installed first.
+
+**1. Install uv** (once per machine):
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+# or: winget install --id=astral-sh.uv -e   ·   brew install uv   ·   pipx install uv
+```
+
+Open a new terminal afterwards and check it with `uv --version`.
+
+**2. Run the desk:**
+
 ```bash
 git clone https://github.com/maxdeg0/opus-5.6.git trading-desk
 cd trading-desk
-./scripts/setup.sh            # venv + pandas/numpy/scipy + simulated demo data
+./scripts/setup.sh            # uv sync (pandas/numpy/scipy from uv.lock) + simulated demo data
 
 # 1. A tester that can say NO: random prices
-python3 backtests/run.py data/demo_ETHUSDT_1h_random.csv 1 2026-11-01
+uv run python backtests/run.py data/demo_ETHUSDT_1h_random.csv 1 2026-11-01
 # PRACTICE (before cutoff): trades=1391 t=-3.53 bar=3.00 -> REJECT
 # EXAM (after cutoff):      trades=195  t=-1.31 bar=3.00 -> REJECT
 
 # 2. A tester that can say YES: a planted trend
-python3 backtests/run.py data/demo_ETHUSDT_1h_trend.csv 1 2026-11-01
+uv run python backtests/run.py data/demo_ETHUSDT_1h_trend.csv 1 2026-11-01
 # PRACTICE (before cutoff): trades=854 t=7.54 bar=3.00 -> PASS
 # EXAM (after cutoff):      trades=114 t=4.64 bar=3.00 -> PASS
 
 # 3. Sunday: champion vs challenger "step aside when funding is extreme"
-python3 coach/promote.py data/demo_ETHUSDT_1h.csv --challenger trend50_funding --trials 3
+uv run python coach/promote.py data/demo_ETHUSDT_1h.csv --challenger trend50_funding --trials 3
 # RESULT: PROMOTED
-python3 coach/promote.py data/demo_ETHUSDT_1h.csv --challenger trend50_funding --trials 10000
+uv run python coach/promote.py data/demo_ETHUSDT_1h.csv --challenger trend50_funding --trials 10000
 # RESULT: REJECTED   (the bar rose from 3.00 to 3.86: too many tries)
 
 # 4. The whole Sunday review, and the test suite
-python3 scripts/weekly_review.py
-python3 -m unittest discover -s tests -v
+uv run python scripts/weekly_review.py
+uv run python -m unittest discover -s tests -v
 (cd engine && cargo test) && (cd risk && cargo test)
 ```
 
-<sub>Outputs above were produced on the simulated demo data bundled in this repo. Real data: `python3 scripts/fetch_data.py --symbol ETHUSDT --interval 1h`.</sub>
+<sub>Outputs above were produced on the simulated demo data bundled in this repo. Real data: `uv run python scripts/fetch_data.py --symbol ETHUSDT --interval 1h`.</sub>
+
+<details>
+<summary>Without uv (plain venv + pip)</summary>
+
+`./scripts/setup.sh` falls back to this automatically when uv is not installed. `requirements.txt` lists the same dependencies as `pyproject.toml`, without the lock:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python3 data/make_demo_data.py
+python3 backtests/run.py data/demo_ETHUSDT_1h_random.csv 1 2026-11-01
+```
+
+Adding a dependency: `uv add <package>` updates `pyproject.toml` and `uv.lock`. Add it to `requirements.txt` too.
+</details>
 
 Then open the folder in Claude Code, `/model` → **Claude Opus 5.6**, and use the [Master Prompt](opus/master-prompt.md).
 
@@ -209,6 +240,9 @@ Every promoted challenger starts again at rung 1. Every rung is signed by YOU. T
 opus-5.6/
 ├── CLAUDE.md                  desk rules (read first by Claude Code)
 ├── AGENTS.md                  same rules for other coding agents
+├── pyproject.toml             Python dependencies (run with uv)
+├── uv.lock                    exact pinned versions, committed
+├── requirements.txt           same dependencies for plain pip
 ├── .claude/
 │   ├── settings.json          deny rules: .env, secrets/, edit risk/
 │   ├── agents/                scout · quant · skeptic · coach
